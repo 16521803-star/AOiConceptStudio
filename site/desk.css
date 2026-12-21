@@ -104,3 +104,21 @@ article:has(#stickerPanel[open]){position:static}
 .screen .bannerTools{display:none}
 article:has(#bannerPanel[open]){position:static}
 @media(min-width:951px){article{max-width:min(400px,calc((100vh - 336px)*.5625));min-width:246px}}
+/* Original 1080px canvas: 6px vertical amplitude, 0.003 radians/ms. */
+@keyframes product-float {
+  from { transform:translateY(-.555556cqw) }
+  to { transform:translateY(.555556cqw) }
+}
+#sticker{
+  animation:product-float 1047.19755ms cubic-bezier(.37,0,.63,1) infinite alternate;
+  animation-delay:var(--float-delay,0ms);
+  border-color:#ffffffcf;
+  background:#ffffffd9;
+}
+#sticker.dragging{
+  animation:none;
+  transform:none;
+  outline:2px dashed #fde047;
+  outline-offset:-2px;
+  cursor:grabbing;
+}

@@ -19,6 +19,15 @@ function limits(size){
   const bottom=caption.offsetTop?caption.offsetTop/height*100:76;
   return {x:100-size,y:Math.max(17,bottom-2-size*9/16)};
 }
+function stickerDrag(active){
+  const box=$('sticker');
+  // Align the phase across preview and OBS, even when opened at different times.
+  if(!active){
+    const period=2*Math.PI/0.003;
+    box.style.setProperty('--float-delay',-(Date.now()%period)+'ms');
+  }
+  box.classList.toggle('dragging',active);
+}
 function placeSticker(pos){
   const box=$('sticker'), {x,y}=limits(pos.size);
   box.style.width=pos.size+'%';
@@ -28,7 +37,9 @@ function placeSticker(pos){
 function drawSticker(src,pos,illustration){
   position=pos;
   const box=$('sticker'), img=$('stickerImg');
+  const wasHidden=box.hidden;
   box.hidden=!src||!pos.visible;
+  if(wasHidden&&!box.hidden)stickerDrag(false);
   $('stickerText').textContent=illustration?'Ảnh minh họa':'Sản phẩm';
   if(!box.hidden && img.src!==src){
     img.onerror=()=>{box.hidden=true};
@@ -77,7 +88,10 @@ function setupSticker(){
   };
   let start;
   box.onpointerdown=e=>{
+    if(start || e.button!==0)return;
     box.setPointerCapture(e.pointerId);
+    stickerDrag(true);
+    channel.postMessage({dragging:true});
     start={x:e.clientX,y:e.clientY,pos:position};
   };
   box.onpointermove=e=>{
@@ -86,7 +100,12 @@ function setupSticker(){
     update({x:start.pos.x+100*(e.clientX-start.x)/r.width,
       y:start.pos.y+100*(e.clientY-start.y)/r.height},false);
   };
-  box.onlostpointercapture=()=>{start=null;save()};
+  box.onlostpointercapture=()=>{
+    start=null;
+    stickerDrag(false);
+    channel.postMessage({dragging:false});
+    save();
+  };
 }
 window.addEventListener('resize',()=>placeSticker(position));
 const localDay=()=>new Date().toLocaleDateString('sv-SE');

@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const elements={},events={},spoken=[];
 class Element{
-  constructor(){this.children=[];this.value='';this.style={setProperty(){}};this.classList={toggle(){}};this.selectedIndex=0}
+  constructor(){this.children=[];this.value='';this.style={setProperty(){}};this.classList={toggle:(key,on)=>{this[key]=on}};this.selectedIndex=0}
   querySelector(){return new Element()}
   add(e){this.children.push(e)}
   append(...a){this.children.push(...a)}
@@ -22,6 +22,12 @@ const ctx=vm.createContext({setInterval(){},structuredClone,AbortController,JSON
 for(const [,file] of html.matchAll(/<script src="([^"]+)"/g))vm.runInContext(fs.readFileSync('site/'+file,'utf8'),ctx);
 setImmediate(()=>{
   assert.equal(byId('chips').children.length,4,byId('jsonNote').textContent);
+  const card=byId('sticker');
+  card.setPointerCapture=()=>{};
+  card.onpointerdown({button:0,pointerId:1,clientX:50,clientY:60});
+  assert.equal(card.dragging,true);
+  card.onlostpointercapture();
+  assert.equal(card.dragging,false);
   const photo=byId('stickerImg').src;
   assert(photo && !byId('sticker').hidden);
   byId('list').children[320].onclick();
