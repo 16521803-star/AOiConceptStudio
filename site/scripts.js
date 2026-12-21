@@ -4,7 +4,7 @@ function parseScripts(raw){
   if(!Array.isArray(rows)||!rows.length) throw Error('Thiếu danh sách products.');
   const ids=new Set();
   const valid=s=>typeof s==='string' && s.trim().length>0;
-  return rows.map(({id,name,script},i)=>{
+  return rows.map(({id,name,script,url,options},i)=>{
     if(!(valid(id)||Number.isFinite(id))||ids.has(String(id))) throw Error('ID thiếu hoặc trùng ở sản phẩm '+(i+1));
     ids.add(String(id));
     if(!Array.isArray(script)||!script.length) throw Error('Thiếu kịch bản của '+id);
@@ -13,12 +13,15 @@ function parseScripts(raw){
       if(duration!=null&&(!Number.isFinite(duration)||duration<0)) throw Error('Thời lượng không hợp lệ ở '+id);
       return {stage:valid(stage)?stage:'Đoạn '+(n+1),text,duration:duration??Math.ceil(text.trim().split(/\s+/).length/3)};
     });
-    return {id,name:valid(name)?name:String(id),script:stages};
+    const row={id,name:valid(name)?name:String(id),script:stages};
+    if(typeof url==='string' && /^https:\/\/(aoiconcept\.com\/products|shopee\.vn\/product\/280674544)\//.test(url)) row.url=url;
+    if(options && typeof options==='object') row.options=options;
+    return row;
   });
 }
 function snapshot(){
-  return JSON.stringify({version:'1.0',exportDate:new Date().toISOString(),
-    products:items.map(item=>({id:item.id,name:item.name,script:item.stages}))},null,2);
+  return JSON.stringify({version:'2.0',exportDate:new Date().toISOString(),
+    products:items.map(item=>({id:item.id,name:item.name,url:item.url,options:item.options,script:item.stages}))},null,2);
 }
 function saveScripts(){
   if(items.some(p=>p.stages.some(s=>!s.text.trim()))){
@@ -32,14 +35,14 @@ function saveScripts(){
   catch{$('jsonNote').textContent='Không lưu được trên máy. Hãy xuất JSON để giữ bản sửa.'}
 }
 function mergeScripts(rows){
-  for(const {id,name,script} of rows){
+  for(const {id,name,script,...meta} of rows){
     let i=items.findIndex(item=>String(item.id)===String(id));
     if(i<0){
       i=items.length;
       models.push([name,'#c5b6a4',null]);
       items.push({...blank(i),id});
     }
-    Object.assign(items[i],{name,stages:script});
+    Object.assign(items[i],{...meta,name,stages:script});
   }
   $('list').replaceChildren();
   items.forEach((item,i)=>{
@@ -59,13 +62,16 @@ function showStages(n=0){
   $('seconds').value=stages[n].duration;
   $('removeStage').disabled=stages.length===1;
 }
-function setupScripts(){
+function setupScripts(defaults){
   let rows=[];
   try{
     const saved=localStorage.getItem(libraryKey);
     if(saved) rows=parseScripts(saved);
   }catch{$('jsonNote').textContent='Không đọc được bản lưu. Hãy nạp lại JSON.'}
-  mergeScripts(rows);
+  mergeScripts(defaults);
+  if(rows.length)mergeScripts(rows);
+  $('query').oninput=$('filter').onchange=filterList;
+  filterList();
   const pos=()=>$('stage').selectedIndex;
   const stages=()=>items[index].stages;
   $('stage').onchange=()=>{stopVoice();showStages(pos())};
@@ -98,6 +104,8 @@ function setupScripts(){
       const old=rows.filter(r=>items.some(p=>String(r.id)===String(p.id))).length;
       if(old&&!confirm('Thay tên và kịch bản của '+old+' sản phẩm trùng ID?'))return;
       mergeScripts(rows);
+      $('query').value=$('filter').value='';
+      filterList();
       select(items.findIndex(p=>String(p.id)===String(rows[0].id)));
       $('jsonNote').textContent='Đã nạp '+rows.length+' kịch bản.';
       saveScripts();

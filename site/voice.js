@@ -33,6 +33,7 @@ function setupVoice(){
     stopVoice();
     if(!text.trim()){status.textContent='Nhập lời dẫn trước khi phát.';return}
     const task=current=new AbortController();
+    task.resume=next;
     const speed=Number(rate.value);
     function done(msg,success=false){
       if(current!==task) return;
@@ -116,6 +117,10 @@ function setupVoice(){
     }
     read(0);
   };
+  if(typeof setupReplies==='function') setupReplies(text=>{
+    const resume=current?.resume;
+    play(text,resume);
+  });
   $('sample').onclick=()=>play('Chào cả nhà đến với À Ơi Concept. Hôm nay mình cùng chọn bộ chăn ga thật ưng ý nhé!');
   $('stop').onclick=stopVoice;
   if(location.hostname==='127.0.0.1'||location.hostname==='localhost') connect();

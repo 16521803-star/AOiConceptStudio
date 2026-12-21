@@ -34,3 +34,16 @@ b{font-size:6cqw;color:#994828}
 .screen main{display:block;width:min(100vw,56.25vh);margin:auto;padding:0;max-width:none}
 .screen #frame{border-radius:0;margin:0}
 @media(max-width:950px){main{grid-template-columns:1fr;max-width:510px}header span{display:none}article{width:100%;max-width:340px;margin:auto}}
+#list{max-height:320px;overflow:auto}
+#list button[hidden]{display:none}
+#list button:before{flex:none}
+#aiLabel{position:absolute;top:2%;left:5%;font:bold 3.6cqw system-ui;color:white;background:#192e28ee;padding:1.2cqw 3cqw;border-radius:6cqw;z-index:4}
+#sticker{position:absolute;width:32%;height:18%;object-fit:contain;touch-action:none;cursor:grab;z-index:2;background:#fff;border-radius:3cqw}
+.caption{z-index:3;bottom:5%}
+h1{font:600 4.6cqw/1.2 system-ui;letter-spacing:0}
+#chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#chips button{font-size:13px;margin:0;padding:9px 5px;background:#eef2e9}
+dialog{width:min(520px,95vw);border:none;border-radius:18px;color:inherit}
+dialog::backdrop{background:#15262299}
+fieldset{border:1px solid #ddd;border-radius:12px;margin-bottom:12px}
+#list+h2,label+h2{margin-top:24px}

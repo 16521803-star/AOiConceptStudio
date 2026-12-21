@@ -38,7 +38,12 @@ async function audioSource(text,voice,signal){
     remember(key,blob);
     return {res:new Response(blob),source};
   }
-  const res=await fetch(api+'/speech',{method:'POST',signal,
+  const request=()=>fetch(api+'/speech',{method:'POST',signal,
     headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.trim(),voice})});
+  let res=await request();
+  for(let i=0;res.status===409&&i<8&&!signal.aborted;i++){
+    await new Promise(resolve=>setTimeout(resolve,200));
+    res=await request();
+  }
   return {res,source:'VieNeu',key};
 }
