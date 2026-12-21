@@ -52,7 +52,7 @@ function select(i){
 if(screenMode){
   document.body.className='screen';
   document.title='À Ơi Concept · OBS';
-  channel.onmessage=e=>{if(typeof e.data.dragging==="boolean")stickerDrag(e.data.dragging);else if(e.data.move){position=e.data.move;placeSticker(position)}else if(e.data!=='ready') render(e.data)};
+  channel.onmessage=e=>{if(e.data.bannerMove){banner.pos=e.data.bannerMove;positionBanner(banner.pos)}else if(typeof e.data.dragging==="boolean")stickerDrag(e.data.dragging);else if(e.data.move){position=e.data.move;placeSticker(position)}else if(e.data!=='ready') render(e.data)};
   channel.postMessage('ready');
 }else{
   init().catch(e=>{$('jsonNote').textContent='Không mở được danh mục. '+e.message});

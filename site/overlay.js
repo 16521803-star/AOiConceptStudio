@@ -121,20 +121,33 @@ function paintBanner(config){
   panel.style.backgroundColor=config.color;
   panel.style.color=config.ink;
   panel.hidden=!config.enabled||!config.text.trim()||(config.today&&config.day!==localDay());
-  $('captionBox').hidden=panel.hidden&&$('productInfo').hidden;
-  $('captionBox').classList.toggle('bannerOnly',$('productInfo').hidden);
+  $('captionBox').hidden=$('productInfo').hidden;
+  panel.classList.toggle('shine',config.effect!=='still');
+  positionBanner(config.pos);
 }
+function positionBanner(pos){
+  const frame=$('frame'), panel=$('liveBanner'), caption=$('captionBox');
+  if(panel.hidden)return;
+  const h=frame.clientHeight||1, w=frame.clientWidth||1;
+  const bottom=caption.hidden?95:100*(caption.offsetTop||h*.75)/h-1;
+  const maxY=Math.max(17,bottom-100*(panel.offsetHeight||0)/h);
+  const maxX=Math.max(0,100-100*(panel.offsetWidth||0)/w);
+  panel.style.left=clamp(pos?.x??maxX/2,0,maxX)+'%';
+  panel.style.top=clamp(pos?.y??maxY,17,maxY)+'%';
+}
+window.addEventListener('resize',()=>positionBanner(banner.pos));
 function setupBanner(){
   try{Object.assign(banner,JSON.parse(localStorage.aoiBanner))}catch{}
   if(banner.today&&banner.day!==localDay())banner.enabled=false;
   $('showInfo').checked=banner.showInfo!==false;
+  $('bannerEffect').value=banner.effect||'shine';
   $('bannerText').value=banner.text;
   $('bannerColor').value=banner.color;
   $('bannerInk').value=banner.ink;
   $('todayOnly').checked=banner.today;
   $('showBanner').checked=banner.enabled;
   function apply(){
-    banner={showInfo:$('showInfo').checked,text:$('bannerText').value,color:$('bannerColor').value,ink:$('bannerInk').value,
+    banner={pos:banner.pos,effect:$('bannerEffect').value,showInfo:$('showInfo').checked,text:$('bannerText').value,color:$('bannerColor').value,ink:$('bannerInk').value,
       enabled:$('showBanner').checked,today:$('todayOnly').checked,day:localDay()};
     const empty=banner.enabled&&!banner.text.trim();
     if(empty)$('bannerPanel').open=true;
@@ -143,7 +156,24 @@ function setupBanner(){
     sync();
   }
   for(const id of ['bannerText','bannerColor','bannerInk'])$(id).oninput=apply;
-  $('showInfo').onchange=$('todayOnly').onchange=$('showBanner').onchange=apply;
+  const panel=$('liveBanner');
+  let origin;
+  panel.onpointerdown=e=>{
+    if(origin||e.button!==0)return;
+    panel.setPointerCapture(e.pointerId);
+    origin={x:e.clientX,y:e.clientY,left:panel.offsetLeft,top:panel.offsetTop};
+  };
+  panel.onpointermove=e=>{
+    if(!origin)return;
+    const f=$('frame');
+    positionBanner({x:100*(origin.left+e.clientX-origin.x)/f.clientWidth,
+      y:100*(origin.top+e.clientY-origin.y)/f.clientHeight});
+    banner.pos={x:parseFloat(panel.style.left),y:parseFloat(panel.style.top)};
+    channel.postMessage({bannerMove:banner.pos});
+  };
+  panel.onlostpointercapture=()=>{origin=null;apply()};
+  $('resetBanner').onclick=()=>{banner.pos=null;apply()};
+  $('bannerEffect').onchange=$('showInfo').onchange=$('todayOnly').onchange=$('showBanner').onchange=apply;
 }
 setInterval(()=>{
   if(banner.enabled&&banner.today&&banner.day!==localDay()){

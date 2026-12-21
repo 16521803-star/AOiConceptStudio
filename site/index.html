@@ -32,7 +32,7 @@
 <div id="frame">
 <div id="aiLabel">● Livestream có sử dụng AI</div><div id="sticker" hidden><img id="stickerImg" alt="Ảnh sản phẩm" draggable="false"><span id="stickerText"></span></div><div class="brand">À Ơi Concept</div>
 <div id="bed"><i></i><i></i></div>
-<div class="caption" id="captionBox"><div id="liveBanner" hidden></div><div id="productInfo"><small id="captionLabel">SHOPEE LIVE</small><h1 id="title"></h1><b id="amount"></b></div></div>
+<div id="liveBanner" hidden></div><div class="caption" id="captionBox"><div id="productInfo"><small id="captionLabel">SHOPEE LIVE</small><h1 id="title"></h1><b id="amount"></b></div></div>
 </div>
 <div class="stickerTools">
 <label><input type="checkbox" id="visibleSticker" checked> Ảnh nổi</label>
@@ -52,6 +52,9 @@
 <label>Nội dung banner<input id="bannerText" maxlength="72" placeholder="Tư vấn chọn ga theo kích thước nệm"></label>
 <div class="row"><label>Màu nền<input type="color" id="bannerColor" value="#00385c"></label>
 <label>Màu chữ<input type="color" id="bannerInk" value="#ffffff"></label></div>
+<label>Hiệu ứng<select id="bannerEffect"><option value="shine">Ánh lụa & sao</option><option value="still">Không hiệu ứng</option></select></label>
+<button id="resetBanner">Đặt lại vị trí banner</button>
+<p>Kéo trực tiếp trên khung xem trước để đổi vị trí.</p>
 <label><input id="todayOnly" type="checkbox" checked> Chỉ hôm nay</label>
 <p id="bannerHint" role="status"></p>
 </details></div>
