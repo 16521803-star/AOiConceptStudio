@@ -3,6 +3,7 @@ let current;
 function stopVoice(){
   const old=current;
   current=null;
+  $('loopProgress').textContent='';
   old?.abort();
   if(old)window.mcVoice?.(false);
   window.speechSynthesis?.cancel();
@@ -116,11 +117,23 @@ function setupVoice(){
   rate.oninput=()=>$('rateLabel').value=rate.value+'×';
   $('play').onclick=()=>play($('script').value);
   $('playAll').onclick=()=>{
-    const stages=items[index].stages;
-    if(stages.some(s=>!s.text.trim())){status.textContent='Hãy điền đủ lời dẫn cho các đoạn.';return}
     function read(i){
+      const stages=items[index].stages;
+      if(!stages[i]?.text.trim()){
+        stopVoice();
+        status.textContent='Thiếu lời dẫn ở sản phẩm '+(index+1)+', đoạn '+(i+1)+'.';
+        return;
+      }
       showStages(i);
-      play(stages[i].text, i+1<stages.length?()=>read(i+1):null);
+      play(stages[i].text,()=>{
+        if(i+1<items[index].stages.length)return read(i+1);
+        if(!$('loopCatalog').checked)return;
+        select((index+1)%items.length);
+        const active=$('list').children[index];
+        if(!active.hidden)$('list').scrollTop=active.offsetTop-$('list').children[0].offsetTop;
+        read(0);
+      });
+      if(current)$('loopProgress').textContent=(index+1)+' / '+items.length;
     }
     read(0);
   };

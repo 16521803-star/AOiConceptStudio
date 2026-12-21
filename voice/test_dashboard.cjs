@@ -48,9 +48,12 @@ setImmediate(()=>{
   assert.notEqual(byId('stickerImg').src,photo);
   assert.equal(byId('stickerText').textContent,byId('name').value);
   assert.equal(byId('captionLabel').textContent,'SHOPEE LIVE');
+  const originalName=byId('name').value;
   byId('name').value='Gối À Ơi';
   byId('name').oninput();
   assert.equal(byId('stickerText').textContent,'Gối À Ơi');
+  byId('name').value=originalName;
+  byId('name').oninput();
   byId('visibleSticker').onchange({target:{checked:false}});
   assert(byId('sticker').hidden);
   byId('centerSticker').onclick();
@@ -95,5 +98,21 @@ setImmediate(()=>{
   byId('stopReply').onclick();
   spoken[2].onend();
   assert.equal(spoken.length,3);
-  console.log('PASS init, F1, resume and stop');
+  const catalog=JSON.parse(fs.readFileSync('site/aoiconcept.json','utf8')).products;
+  byId('loopCatalog').checked=true;
+  byId('playAll').onclick();
+  for(const p of catalog){
+    for(const stage of p.script){
+      assert.equal(byId('title').textContent,p.name);
+      assert.equal(spoken.at(-1).text,stage.text);
+      spoken.at(-1).onend();
+    }
+  }
+  assert.equal(byId('title').textContent,catalog[0].name);
+  assert.equal(byId('stage').selectedIndex,0);
+  byId('loopCatalog').checked=false;
+  const before=spoken.length;
+  for(const stage of catalog[0].script) spoken.at(-1).onend();
+  assert.equal(spoken.length,before+catalog[0].script.length-1);
+  console.log('PASS F1, stop, full catalog wrap and disable loop',catalog.length);
 });
