@@ -28,7 +28,7 @@ function guide(){
 }
 function defaultStage(item){
   const text='Chào cả nhà đến với À Ơi Concept! Mình đang giới thiệu '+item.name+'. '+$('fit').textContent+' Cả nhà kiểm tra giá trong giỏ hàng nhé, vì giá có thể thay đổi mỗi ngày!';
-  return {stage:'Giới thiệu',text,duration:15};
+  return {stage:'Giới thiệu',text:spokenDimensions(text),duration:15};
 }
 function generate(){
   stopVoice();

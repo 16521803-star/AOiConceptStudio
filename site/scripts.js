@@ -11,6 +11,7 @@ function parseScripts(raw){
     const stages=script.map(({stage,text,duration},n)=>{
       if(!valid(text)||text.length>3000) throw Error('Đoạn '+(n+1)+' của '+id+' cần từ 1 đến 3.000 ký tự.');
       if(duration!=null&&(!Number.isFinite(duration)||duration<0)) throw Error('Thời lượng không hợp lệ ở '+id);
+      text=spokenDimensions(text);
       return {stage:valid(stage)?stage:'Đoạn '+(n+1),text,duration:duration??Math.ceil(text.trim().split(/\s+/).length/3)};
     });
     const row={id,name:valid(name)?name:String(id),script:stages};
@@ -23,7 +24,7 @@ function parseScripts(raw){
 }
 function snapshot(){
   return JSON.stringify({version:'2.0',exportDate:new Date().toISOString(),
-    products:items.map(item=>({id:item.id,name:item.name,url:item.url,image:item.image,imageReference:item.imageReference,options:item.options,script:item.stages}))},null,2);
+    products:items.map(item=>({id:item.id,name:item.name,url:item.url,image:item.image,imageReference:item.imageReference,options:item.options,script:item.stages.map(s=>({...s,text:spokenDimensions(s.text)}))}))},null,2);
 }
 function saveScripts(){
   if(items.some(p=>p.stages.some(s=>!s.text.trim()))){

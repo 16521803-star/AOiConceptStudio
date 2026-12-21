@@ -30,6 +30,7 @@ function setupVoice(){
     }finally{$('connect').disabled=false}
   }
   async function play(text,next){
+    text=spokenDimensions(text);
     stopVoice();
     if(!text.trim()){status.textContent='Nhập lời dẫn trước khi phát.';return}
     const task=current=new AbortController();

@@ -13,7 +13,7 @@ class Context{
   createBufferSource(){return {playbackRate:{},connect(){},start(){ samples.push(...this.buffer.a); }}}
 }
 let calls=0;
-const sandbox={Blob,Response,$,window:{},location:{hostname:'example.com'},AbortController,AudioContext:Context,
+const sandbox={spokenDimensions:vm.runInNewContext(fs.readFileSync('site/dimensions.js','utf8')+'\nspokenDimensions'),Blob,Response,$,window:{},location:{hostname:'example.com'},AbortController,AudioContext:Context,
   fetch:async()=> (++calls) && new Response(new ReadableStream({start(c){
     for(const bytes of [[0],[128,0,0,0],[64]]) c.enqueue(Uint8Array.from(bytes));
     c.close();
