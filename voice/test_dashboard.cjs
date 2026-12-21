@@ -28,11 +28,16 @@ setImmediate(()=>{
   assert.equal(card.dragging,true);
   card.onlostpointercapture();
   assert.equal(card.dragging,false);
+  assert.match(byId('stickerText').textContent,/Spring Veil/);
   const photo=byId('stickerImg').src;
   assert(photo && !byId('sticker').hidden);
   byId('list').children[320].onclick();
   assert.notEqual(byId('stickerImg').src,photo);
-  assert.equal(byId('stickerText').textContent,'Ảnh minh họa');
+  assert.equal(byId('stickerText').textContent,byId('name').value);
+  assert.equal(byId('captionLabel').textContent,'SHOPEE LIVE');
+  byId('name').value='Gối À Ơi';
+  byId('name').oninput();
+  assert.equal(byId('stickerText').textContent,'Gối À Ơi');
   byId('visibleSticker').onchange({target:{checked:false}});
   assert(byId('sticker').hidden);
   byId('centerSticker').onclick();

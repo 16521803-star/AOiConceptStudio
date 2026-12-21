@@ -34,13 +34,15 @@ function placeSticker(pos){
   box.style.left=clamp(pos.x,0,x)+'%';
   box.style.top=clamp(pos.y,17,y)+'%';
 }
-function drawSticker(src,pos,illustration){
+function drawSticker(src,pos,name){
   position=pos;
   const box=$('sticker'), img=$('stickerImg');
   const wasHidden=box.hidden;
   box.hidden=!src||!pos.visible;
   if(wasHidden&&!box.hidden)stickerDrag(false);
-  $('stickerText').textContent=illustration?'Ảnh minh họa':'Sản phẩm';
+  $('stickerText').textContent=name.trim();
+  box.title=name;
+  img.alt=name;
   if(!box.hidden && img.src!==src){
     img.onerror=()=>{box.hidden=true};
     img.src=src;

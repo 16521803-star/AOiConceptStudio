@@ -83,7 +83,8 @@ details{margin-top:4px}
 #sticker{height:auto;aspect-ratio:1;overflow:hidden;border:1cqw solid white;box-shadow:0 1.2cqw 4cqw #0027444d;user-select:none}
 #sticker:active{cursor:grabbing}
 #stickerImg{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
-#stickerText{position:absolute;bottom:0;left:0;width:100%;font-size:2.4cqw;text-align:center;background:#00385ce6;color:white;padding:.4cqw 0}
+#stickerText{position:absolute;bottom:0;left:0;width:100%;font:600 2.65cqw/1.25 Montserrat,Arial,sans-serif;text-align:center;background:#00385cf2;color:white;padding:.6cqw .8cqw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#stickerText:empty{display:none}
 .stickerTools{display:flex;align-items:center;gap:5px}
 .stickerTools label,.stickerTools button{font-size:11px;white-space:nowrap;width:auto}
 .stickerTools label{flex:1}

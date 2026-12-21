@@ -5,20 +5,20 @@ const items = models.map((_,i)=>blank(i));
 let index = 0;
 const screenMode = location.search === '?screen';
 const channel = new BroadcastChannel('aoiconceptstudio-'+location.pathname);
-function render({name,price,photo,tone,sticker,position,illustration,banner}) {
+function render({name,price,photo,tone,sticker,position,banner}) {
 
   $('title').textContent=name;
   $('amount').textContent=Number(price)>0 ? Number(price).toLocaleString('vi-VN')+' ₫':'';
   $('frame').style.setProperty('--tone',tone);
   $('frame').style.backgroundImage=photo ? 'url("'+photo+'")':'';
   $('frame').classList.toggle('real',!!photo);
-  $('captionLabel').textContent=illustration?'SHOPEE LIVE · ẢNH MINH HỌA':'SHOPEE LIVE';
+  $('captionLabel').textContent='SHOPEE LIVE';
   paintBanner(banner);
-  drawSticker(sticker,position,illustration);
+  drawSticker(sticker,position,name);
 }
 function sync(){
   const {name,price,photo}=items[index];
-  const data={banner,name,price,photo:photo||items[index].image||"",sticker:items[index].sticker||items[index].image,illustration:!!items[index].imageReference,position,tone:models[index][1]};
+  const data={banner,name,price,photo:photo||items[index].image||"",sticker:items[index].sticker||items[index].image,position,tone:models[index][1]};
   render(data);
   channel.postMessage(data);
 }
