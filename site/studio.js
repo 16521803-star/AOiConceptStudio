@@ -29,7 +29,7 @@ function generate(){
   $('script').value=items[index].script='Chào cả nhà đến với À Ơi Concept! Mình đang giới thiệu bộ chăn ga gối '+items[index].name+'. '+$('fit').textContent+' Cả nhà xem phân loại và giá hiện tại trong giỏ hàng nhé!';
 }
 function select(i){
-  window.speechSynthesis?.cancel();
+  stopVoice();
   index=i;
   for(const key of ['name','price','script']) $(key).value=items[i][key];
   $('photo').value='';
@@ -71,13 +71,5 @@ if(screenMode){
   $('reset').onclick=()=>{items[index]=blank(index);select(index)};
   $('generate').onclick=generate;
   $('output').onclick=()=>window.open('?screen','aoiOBS','width=405,height=720');
-  $('play').onclick=()=>{
-    if(!window.speechSynthesis){$('status').textContent='Trình duyệt chưa hỗ trợ đọc lời dẫn.';return}
-    speechSynthesis.cancel();
-    const voice=new SpeechSynthesisUtterance($('script').value);
-    voice.lang='vi-VN';
-    voice.onerror=e=>{$('status').textContent=e.error==='interrupted'?'':'Kiểm tra giọng tiếng Việt trên thiết bị.'};
-    speechSynthesis.speak(voice);
-  };
-  $('stop').onclick=()=>window.speechSynthesis?.cancel();
+  setupVoice();
 }

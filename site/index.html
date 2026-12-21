@@ -33,10 +33,14 @@
 <h2>Kịch bản MC</h2>
 <textarea id="script" rows="8"></textarea>
 <button id="generate">Soạn lại theo kích thước</button>
+<label>Giọng đọc tiếng Việt<select id="voice"><option value="">Trình duyệt · tiếng Việt</option></select></label>
+<div class="row"><button id="connect">Kết nối VieNeu</button><button id="sample">Nghe thử</button></div>
+<label>Tốc độ <output id="rateLabel">1×</output><input id="rate" type="range" min="0.85" max="1.2" step="0.05" value="1"></label>
 <div class="row"><button class="primary" id="play">▶ Đọc lời dẫn</button><button id="stop">Dừng</button></div>
 <p id="status" role="status"></p>
 <a id="source" target="_blank" rel="noopener">Xem thông tin sản phẩm ↗</a>
 </section>
 </main>
+<script src="voice.js"></script>
 <script src="studio.js"></script>
 </html>
