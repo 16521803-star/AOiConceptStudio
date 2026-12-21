@@ -123,3 +123,9 @@ article:has(#bannerPanel[open]){position:static}
   outline-offset:-2px;
   cursor:grabbing;
 }
+
+.infoToggle{display:block;margin:4px 0 0}
+.infoToggle input{width:auto;vertical-align:middle;accent-color:var(--navy)}
+.screen .infoToggle{display:none}
+.caption.bannerOnly{background:transparent;padding:0}
+.bannerOnly #liveBanner{margin:0;border-radius:3cqw}

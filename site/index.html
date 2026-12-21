@@ -32,7 +32,7 @@
 <div id="frame">
 <div id="aiLabel">● Livestream có sử dụng AI</div><div id="sticker" hidden><img id="stickerImg" alt="Ảnh sản phẩm" draggable="false"><span id="stickerText"></span></div><div class="brand">À Ơi Concept</div>
 <div id="bed"><i></i><i></i></div>
-<div class="caption"><div id="liveBanner" hidden></div><small id="captionLabel">SHOPEE LIVE</small><h1 id="title"></h1><b id="amount"></b></div>
+<div class="caption" id="captionBox"><div id="liveBanner" hidden></div><div id="productInfo"><small id="captionLabel">SHOPEE LIVE</small><h1 id="title"></h1><b id="amount"></b></div></div>
 </div>
 <div class="stickerTools">
 <label><input type="checkbox" id="visibleSticker" checked> Ảnh nổi</label>
@@ -45,6 +45,7 @@
 <label>Ảnh thay thế<input id="stickerFile" type="file" accept="image/*"></label>
 <button id="clearSticker">Dùng ảnh từ JSON</button>
 </details>
+<label class="infoToggle"><input type="checkbox" id="showInfo" checked> Thẻ tên sản phẩm</label>
 <div class="bannerTools">
 <label><input type="checkbox" id="showBanner"> Hiện banner</label>
 <details id="bannerPanel"><summary>Chỉnh banner</summary>

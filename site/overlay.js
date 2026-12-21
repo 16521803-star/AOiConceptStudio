@@ -116,21 +116,25 @@ function paintBanner(config){
   if(!config)return;
   banner=config;
   const panel=$('liveBanner');
+  $('productInfo').hidden=config.showInfo===false;
   panel.textContent=config.text;
   panel.style.backgroundColor=config.color;
   panel.style.color=config.ink;
   panel.hidden=!config.enabled||!config.text.trim()||(config.today&&config.day!==localDay());
+  $('captionBox').hidden=panel.hidden&&$('productInfo').hidden;
+  $('captionBox').classList.toggle('bannerOnly',$('productInfo').hidden);
 }
 function setupBanner(){
   try{Object.assign(banner,JSON.parse(localStorage.aoiBanner))}catch{}
   if(banner.today&&banner.day!==localDay())banner.enabled=false;
+  $('showInfo').checked=banner.showInfo!==false;
   $('bannerText').value=banner.text;
   $('bannerColor').value=banner.color;
   $('bannerInk').value=banner.ink;
   $('todayOnly').checked=banner.today;
   $('showBanner').checked=banner.enabled;
   function apply(){
-    banner={text:$('bannerText').value,color:$('bannerColor').value,ink:$('bannerInk').value,
+    banner={showInfo:$('showInfo').checked,text:$('bannerText').value,color:$('bannerColor').value,ink:$('bannerInk').value,
       enabled:$('showBanner').checked,today:$('todayOnly').checked,day:localDay()};
     const empty=banner.enabled&&!banner.text.trim();
     if(empty)$('bannerPanel').open=true;
@@ -139,7 +143,7 @@ function setupBanner(){
     sync();
   }
   for(const id of ['bannerText','bannerColor','bannerInk'])$(id).oninput=apply;
-  $('todayOnly').onchange=$('showBanner').onchange=apply;
+  $('showInfo').onchange=$('todayOnly').onchange=$('showBanner').onchange=apply;
 }
 setInterval(()=>{
   if(banner.enabled&&banner.today&&banner.day!==localDay()){

@@ -50,9 +50,17 @@ setImmediate(()=>{
   assert(!byId('liveBanner').hidden);
   byId('list').children[0].onclick();
   assert(!byId('liveBanner').hidden);
+  byId('showInfo').checked=false;
+  byId('showInfo').onchange();
+  assert(byId('productInfo').hidden);
+  assert(!byId('captionBox').hidden && !byId('liveBanner').hidden);
   byId('showBanner').checked=false;
   byId('showBanner').onchange();
   assert(byId('liveBanner').hidden);
+  assert(byId('captionBox').hidden);
+  byId('showInfo').checked=true;
+  byId('showInfo').onchange();
+  assert(!byId('captionBox').hidden && !byId('productInfo').hidden);
   byId('playAll').onclick();
   events.keydown({key:'F1',preventDefault(){}});
   assert.equal(spoken.length,2);
