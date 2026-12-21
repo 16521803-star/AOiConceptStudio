@@ -8,6 +8,7 @@ on:
       - 'voice/test_player.cjs'
       - 'voice/test_scripts.cjs'
       - 'voice/test_dashboard.cjs'
+      - 'voice/test_mc.cjs'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
@@ -43,6 +44,7 @@ jobs:
           node voice/test_player.cjs
           node voice/test_scripts.cjs
           node voice/test_dashboard.cjs
+          node voice/test_mc.cjs
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

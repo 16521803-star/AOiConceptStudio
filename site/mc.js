@@ -3,16 +3,38 @@ function setupMC(){
   const video=$('mcVideo'), field=$('mcUrl'), note=$('mcStatus');
   const bus=new BroadcastChannel('aoi-mc-'+location.pathname);
   let url='', enabled=true, speaking=false, rate=1, pending=null;
+  let lastTime=-1, lastProgress=Date.now(), retries=0, correction=0, started=false;
+  video.preload='auto';
+  function setSpeed(){
+    const target=rate+correction;
+    if(!Number.isFinite(video.playbackRate)||Math.abs(video.playbackRate-target)>.001)video.playbackRate=target;
+  }
   function send(){
-    if(!screenMode)bus.postMessage({url,enabled,speaking,rate,time:video.currentTime||0,at:Date.now()});
+    if(!screenMode)bus.postMessage({running:!video.paused&&video.readyState>=3,url,enabled,speaking,rate,time:video.currentTime||0,at:Date.now()});
   }
   function align(){
     if(!pending||!video.duration||!Number.isFinite(video.duration))return;
-    const t=(pending.time+(Date.now()-pending.at)*pending.rate/1000)%video.duration;
-    if(Math.abs(video.currentTime-t)>.25)video.currentTime=t;
+    const d=video.duration;
+    const elapsed=(Date.now()-pending.at)/1000;
+    const target=(pending.time+elapsed*pending.rate)%d;
+    // Compare on a circle: 29.95 s and 0.05 s are only 100 ms apart.
+    const drift=((target-video.currentTime+1.5*d)%d)-d/2;
+    const valid=pending.running&&elapsed>=0&&elapsed<2&&enabled;
     pending=null;
+    correction=0;
+    if(valid&&!video.seeking){
+      if(Math.abs(drift)>1.5 || (!started&&Math.abs(drift)>.15)){
+        video.currentTime=target;
+      }else if(Math.abs(drift)>.08){
+        correction=Math.max(-.04,Math.min(.04,drift/3));
+      }
+    }
+    setSpeed();
   }
   function apply(next,on){
+    if(enabled!==on||next!==url){
+      lastProgress=Date.now();lastTime=-1;retries=0;started=false;correction=0;
+    }
     enabled=on;
     $('mcEnabled').checked=enabled;
     if(next!==url){
@@ -37,15 +59,51 @@ function setupMC(){
   function motion(active,speed){
     speaking=active;
     rate=active?speed:1;
-    video.playbackRate=rate;
+    if(!screenMode)setSpeed();
     $('frame').classList.toggle('mcSpeaking',active);
   }
   video.onloadedmetadata=align;
   video.onplaying=()=>{
+    started=true;
+    setSpeed();
     video.hidden=!enabled;
     if(enabled)note.textContent='MC đang phát lặp · Video tắt tiếng';
     send();
   };
+  video.onwaiting=()=>{
+    if(enabled)note.textContent='MC đang chờ dữ liệu video…';
+  };
+  // Recover independently in each window. Never restart when the user turned MC off.
+  function recover(){
+    if(!enabled||!url)return;
+    const now=Date.now();
+    if(!video.error && !video.paused && video.currentTime!==lastTime){
+      if(lastTime>=0)retries=0;
+      lastTime=video.currentTime;
+      lastProgress=now;
+      return;
+    }
+    if(!video.error&&(video.paused||video.ended)){apply(url,true);return}
+    if(now-lastProgress<8000||retries>=2)return;
+    lastProgress=now;retries++;
+    note.textContent='Đang kết nối lại video MC…';
+    const resumeAt=video.ended?0:video.currentTime;
+    if(!video.error&&Number.isFinite(video.duration)&&video.duration>0&&video.readyState>=2&&!video.seeking&&retries===1){
+      video.currentTime=(resumeAt+.04)%video.duration;
+      return;
+    }
+    video.load();
+    video.onloadedmetadata=()=>{
+      video.onloadedmetadata=align;
+      if(!pending&&resumeAt>0&&resumeAt<video.duration)video.currentTime=resumeAt;
+      align();
+    };
+    apply(url,true);
+  }
+  setInterval(recover,1500);
+  window.addEventListener('pageshow',recover);
+  window.addEventListener('online',()=>{retries=0;lastProgress=0;recover()});
+  document.addEventListener?.('visibilitychange',()=>{if(!document.hidden)recover()});
   video.onerror=()=>{
     video.hidden=true;
     note.textContent='Không tải được video. Đang dùng ảnh sản phẩm, hãy cập nhật link MP4.';
@@ -55,6 +113,7 @@ function setupMC(){
     if(!data.url)return;
     pending=data;
     apply(data.url,data.enabled);
+    correction=0;
     motion(data.speaking,data.rate);
     align();
   };
@@ -77,5 +136,5 @@ function setupMC(){
     if(video.paused&&!video.error)apply(url,true);
     send();
   };
-  setInterval(()=>{if(enabled&&!video.paused)send()},3000);
+  setInterval(()=>{if(enabled)send()},3000);
 }
