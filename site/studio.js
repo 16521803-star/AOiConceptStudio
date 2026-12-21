@@ -5,17 +5,20 @@ const items = models.map((_,i)=>blank(i));
 let index = 0;
 const screenMode = location.search === '?screen';
 const channel = new BroadcastChannel('aoiconceptstudio-'+location.pathname);
-function render({name,price,photo,tone,sticker,position}) {
-  drawSticker(sticker,position);
+function render({name,price,photo,tone,sticker,position,illustration,banner}) {
+
   $('title').textContent=name;
   $('amount').textContent=Number(price)>0 ? Number(price).toLocaleString('vi-VN')+' ₫':'';
   $('frame').style.setProperty('--tone',tone);
   $('frame').style.backgroundImage=photo ? 'url("'+photo+'")':'';
   $('frame').classList.toggle('real',!!photo);
+  $('captionLabel').textContent=illustration?'SHOPEE LIVE · ẢNH MINH HỌA':'SHOPEE LIVE';
+  paintBanner(banner);
+  drawSticker(sticker,position,illustration);
 }
 function sync(){
   const {name,price,photo}=items[index];
-  const data={name,price,photo:photo||items[index].image||"",sticker:items[index].sticker,position,tone:models[index][1]};
+  const data={banner,name,price,photo:photo||items[index].image||"",sticker:items[index].sticker||items[index].image,illustration:!!items[index].imageReference,position,tone:models[index][1]};
   render(data);
   channel.postMessage(data);
 }
@@ -49,7 +52,7 @@ function select(i){
 if(screenMode){
   document.body.className='screen';
   document.title='À Ơi Concept · OBS';
-  channel.onmessage=e=>{if(e.data.move){$('sticker').style.left=e.data.move.x+'%';$('sticker').style.top=e.data.move.y+'%'}else if(e.data!=='ready') render(e.data)};
+  channel.onmessage=e=>{if(e.data.move){position=e.data.move;placeSticker(position)}else if(e.data!=='ready') render(e.data)};
   channel.postMessage('ready');
 }else{
   init().catch(e=>{$('jsonNote').textContent='Không mở được danh mục. '+e.message});
@@ -60,6 +63,7 @@ async function init(){
   const defaults=parseScripts(await response.text());
   defaults.forEach(p=>originals.set(String(p.id),structuredClone(p)));
   setupSticker();
+  setupBanner();
   channel.onmessage=e=>{if(e.data==='ready') sync()};
   for(const w of [120,140,160,180,200,220]) $('size').add(new Option(w+' × 200'));
   $('size').selectedIndex=2;

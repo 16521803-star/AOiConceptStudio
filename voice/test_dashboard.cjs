@@ -12,7 +12,7 @@ const html=fs.readFileSync('site/index.html','utf8');
 for(const [,id] of html.matchAll(/ id="([^"]+)"/g))elements[id]=new Element();
 const byId=id=>elements[id];
 const speechSynthesis={cancel(){},speak(u){spoken.push(u)}};
-const ctx=vm.createContext({structuredClone,AbortController,JSON,console,
+const ctx=vm.createContext({setInterval(){},structuredClone,AbortController,JSON,console,
   location:{search:'',pathname:'/',hostname:'example.com'},
   document:{getElementById:byId,createElement:()=>new Element()},
   localStorage:{getItem(){return null}},Option:class{},BroadcastChannel:class{postMessage(){}},
@@ -22,6 +22,26 @@ const ctx=vm.createContext({structuredClone,AbortController,JSON,console,
 for(const [,file] of html.matchAll(/<script src="([^"]+)"/g))vm.runInContext(fs.readFileSync('site/'+file,'utf8'),ctx);
 setImmediate(()=>{
   assert.equal(byId('chips').children.length,4,byId('jsonNote').textContent);
+  const photo=byId('stickerImg').src;
+  assert(photo && !byId('sticker').hidden);
+  byId('list').children[320].onclick();
+  assert.notEqual(byId('stickerImg').src,photo);
+  assert.equal(byId('stickerText').textContent,'Ảnh minh họa');
+  byId('visibleSticker').onchange({target:{checked:false}});
+  assert(byId('sticker').hidden);
+  byId('centerSticker').onclick();
+  byId('cardSize').oninput({target:{value:'46'}});
+  assert.equal(byId('sticker').style.width,'46%');
+  byId('bannerText').value='Tư vấn chọn ga';
+  byId('showBanner').checked=true;
+  byId('showBanner').onchange();
+  assert.equal(byId('liveBanner').textContent,'Tư vấn chọn ga');
+  assert(!byId('liveBanner').hidden);
+  byId('list').children[0].onclick();
+  assert(!byId('liveBanner').hidden);
+  byId('showBanner').checked=false;
+  byId('showBanner').onchange();
+  assert(byId('liveBanner').hidden);
   byId('playAll').onclick();
   events.keydown({key:'F1',preventDefault(){}});
   assert.equal(spoken.length,2);

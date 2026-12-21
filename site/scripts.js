@@ -4,7 +4,7 @@ function parseScripts(raw){
   if(!Array.isArray(rows)||!rows.length) throw Error('Thiếu danh sách products.');
   const ids=new Set();
   const valid=s=>typeof s==='string' && s.trim().length>0;
-  return rows.map(({id,name,script,url,options,image},i)=>{
+  return rows.map(({id,name,script,url,options,image,imageReference},i)=>{
     if(!(valid(id)||Number.isFinite(id))||ids.has(String(id))) throw Error('ID thiếu hoặc trùng ở sản phẩm '+(i+1));
     ids.add(String(id));
     if(!Array.isArray(script)||!script.length) throw Error('Thiếu kịch bản của '+id);
@@ -16,13 +16,14 @@ function parseScripts(raw){
     const row={id,name:valid(name)?name:String(id),script:stages};
     if(typeof url==='string' && /^https:\/\/(aoiconcept\.com\/products|shopee\.vn\/product\/280674544)\//.test(url)) row.url=url;
     if(options && typeof options==='object') row.options=options;
-    if(typeof image==='string'&&image.startsWith('https://cdn.hstatic.net/products/200000122453/'))row.image=image;
+    if(typeof image==='string'&&/^https:\/\/(cdn\.hstatic\.net\/products\/200000122453|product\.hstatic\.net\/200000122453\/product)\//.test(image))row.image=image;
+    if(typeof imageReference==='string'&&imageReference.startsWith('https://aoiconcept.com/products/'))row.imageReference=imageReference;
     return row;
   });
 }
 function snapshot(){
   return JSON.stringify({version:'2.0',exportDate:new Date().toISOString(),
-    products:items.map(item=>({id:item.id,name:item.name,url:item.url,image:item.image,options:item.options,script:item.stages}))},null,2);
+    products:items.map(item=>({id:item.id,name:item.name,url:item.url,image:item.image,imageReference:item.imageReference,options:item.options,script:item.stages}))},null,2);
 }
 function saveScripts(){
   if(items.some(p=>p.stages.some(s=>!s.text.trim()))){
@@ -53,7 +54,7 @@ function mergeScripts(rows){
     if(item.image){
       const img=document.createElement('img');
       img.loading='lazy';img.alt='';img.src=item.image.replace(/(\.\w+)$/, '_thumb$1');
-      img.onerror=()=>img.remove();
+      img.onerror=()=>{img.onerror=null;img.src=item.image};
       icon.append(img);
     }else icon.textContent='S';
     tag.textContent=item.id.toString().startsWith('shopee-')?'Shopee':item.image?'À Ơi Concept':'JSON';

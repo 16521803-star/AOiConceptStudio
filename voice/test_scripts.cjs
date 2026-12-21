@@ -13,6 +13,6 @@ console.log('PASS JSON round trip and invalid input');
 const catalog=JSON.parse(fs.readFileSync('site/aoiconcept.json','utf8'));
 const rows=load(catalog.products);
 assert.equal(rows.length,catalog.products.length);
-assert(rows.length>0 && rows.every(r=>r.url && r.script.length>=3));
+assert(rows.length>0 && rows.every(r=>r.url && r.image && r.script.length>=3));
 assert(!/voucher|₫|[0-9]đ|giảm giá/i.test(JSON.stringify(rows)));
 console.log('PASS default catalog',rows.length);

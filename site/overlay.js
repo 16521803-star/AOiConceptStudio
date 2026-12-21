@@ -1,11 +1,3 @@
-let position={x:6,y:28};
-function drawSticker(photo,pos){
-  const img=$('sticker');
-  img.hidden=!photo;
-  if(photo && img.src!==photo)img.src=photo;
-  img.style.left=pos.x+'%';
-  img.style.top=pos.y+'%';
-}
 function filterList(){
   const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d');
   const q=norm($('query').value.trim());
@@ -17,30 +9,122 @@ function filterList(){
   });
   $('count').textContent=count+' / '+items.length+' mục';
 }
+const defaultPosition={x:5,y:45,size:32,visible:true};
+let position={...defaultPosition};
+function clamp(v,min,max){return Math.min(max,Math.max(min,v))}
+function limits(size){
+  const frame=$('frame');
+  const height=frame.clientHeight||1;
+  const caption=frame.querySelector('.caption');
+  const bottom=caption.offsetTop?caption.offsetTop/height*100:76;
+  return {x:100-size,y:Math.max(17,bottom-2-size*9/16)};
+}
+function placeSticker(pos){
+  const box=$('sticker'), {x,y}=limits(pos.size);
+  box.style.width=pos.size+'%';
+  box.style.left=clamp(pos.x,0,x)+'%';
+  box.style.top=clamp(pos.y,17,y)+'%';
+}
+function drawSticker(src,pos,illustration){
+  position=pos;
+  const box=$('sticker'), img=$('stickerImg');
+  box.hidden=!src||!pos.visible;
+  $('stickerText').textContent=illustration?'Ảnh minh họa':'Sản phẩm';
+  if(!box.hidden && img.src!==src){
+    img.onerror=()=>{box.hidden=true};
+    img.src=src;
+  }
+  placeSticker(pos);
+}
 function setupSticker(){
-  try{position=JSON.parse(localStorage.aoiPos)||position}catch{}
-  const img=$('sticker');
+  try{
+    const p=JSON.parse(localStorage.aoiPos);
+    if(Number.isFinite(p?.x)&&Number.isFinite(p.y))
+      position={x:p.x,y:p.y,size:clamp(Number(p.size)||32,20,50),visible:p.visible!==false};
+  }catch{}
+  const box=$('sticker');
+  function save(){try{localStorage.aoiPos=JSON.stringify(position)}catch{}}
+  function update(changes,persist=true){
+    const next={...position,...changes}, max=limits(next.size);
+    next.x=clamp(next.x,0,max.x);next.y=clamp(next.y,17,max.y);
+    position=next;
+    $('visibleSticker').checked=next.visible;
+    $('cardSize').value=next.size;
+    $('cardPercent').textContent=next.size+'%';
+    $('cardX').value=100*next.x/max.x;
+    $('cardY').value=100*(next.y-17)/(max.y-17||1);
+    placeSticker(next);
+    channel.postMessage({move:next});
+    if(persist)save();
+  }
+  update({},false);
+  $('visibleSticker').onchange=e=>{update({visible:e.target.checked});sync()};
+  $('cardSize').oninput=e=>update({size:+e.target.value});
+  $('cardX').oninput=e=>update({x:limits(position.size).x*e.target.value/100});
+  $('cardY').oninput=e=>update({y:17+(limits(position.size).y-17)*e.target.value/100});
   $('stickerFile').onchange=()=>{
     const file=$('stickerFile').files[0];
     if(!file?.type.startsWith('image/'))return;
     const reader=new FileReader(), item=items[index];
-    reader.onload=()=>{item.sticker=reader.result;sync()};
+    reader.onload=()=>{item.sticker=reader.result;update({visible:true});sync()};
     reader.readAsDataURL(file);
   };
-  $('clearSticker').onclick=()=>{items[index].sticker='';$('stickerFile').value='';sync()};
-  $('centerSticker').onclick=()=>{position={x:6,y:28};sync();localStorage.aoiPos=JSON.stringify(position)};
-  let start;
-  img.onpointerdown=e=>{
-    img.setPointerCapture(e.pointerId);
-    start={x:e.clientX,y:e.clientY,...{pos:position}};
+  $('clearSticker').onclick=()=>{items[index].sticker='';$('stickerFile').value='';update({visible:true});sync()};
+  $('centerSticker').onclick=()=>{update(defaultPosition);sync()};
+  $('randomSticker').onclick=()=>{
+    const max=limits(position.size);
+    update({visible:true,x:Math.random()*max.x,y:17+Math.random()*(max.y-17)});sync();
   };
-  img.onpointermove=e=>{
+  let start;
+  box.onpointerdown=e=>{
+    box.setPointerCapture(e.pointerId);
+    start={x:e.clientX,y:e.clientY,pos:position};
+  };
+  box.onpointermove=e=>{
     if(!start)return;
     const r=$('frame').getBoundingClientRect();
-    position={x:Math.min(68,Math.max(0,start.pos.x+100*(e.clientX-start.x)/r.width)),
-      y:Math.min(55,Math.max(16,start.pos.y+100*(e.clientY-start.y)/r.height))};
-    drawSticker(items[index].sticker,position);
-    channel.postMessage({move:position});
+    update({x:start.pos.x+100*(e.clientX-start.x)/r.width,
+      y:start.pos.y+100*(e.clientY-start.y)/r.height},false);
   };
-  img.onlostpointercapture=()=>{start=null;localStorage.aoiPos=JSON.stringify(position)};
+  box.onlostpointercapture=()=>{start=null;save()};
 }
+window.addEventListener('resize',()=>placeSticker(position));
+const localDay=()=>new Date().toLocaleDateString('sv-SE');
+let banner={text:'Tư vấn chọn ga theo kích thước nệm',color:'#00385c',ink:'#ffffff',enabled:false,today:true,day:localDay()};
+function paintBanner(config){
+  if(!config)return;
+  banner=config;
+  const panel=$('liveBanner');
+  panel.textContent=config.text;
+  panel.style.backgroundColor=config.color;
+  panel.style.color=config.ink;
+  panel.hidden=!config.enabled||!config.text.trim()||(config.today&&config.day!==localDay());
+}
+function setupBanner(){
+  try{Object.assign(banner,JSON.parse(localStorage.aoiBanner))}catch{}
+  if(banner.today&&banner.day!==localDay())banner.enabled=false;
+  $('bannerText').value=banner.text;
+  $('bannerColor').value=banner.color;
+  $('bannerInk').value=banner.ink;
+  $('todayOnly').checked=banner.today;
+  $('showBanner').checked=banner.enabled;
+  function apply(){
+    banner={text:$('bannerText').value,color:$('bannerColor').value,ink:$('bannerInk').value,
+      enabled:$('showBanner').checked,today:$('todayOnly').checked,day:localDay()};
+    const empty=banner.enabled&&!banner.text.trim();
+    if(empty)$('bannerPanel').open=true;
+    $('bannerHint').textContent=empty?'Nhập nội dung để hiện banner.':banner.today?'Banner tự tắt lúc 0 giờ trên máy này.':'Giữ nội dung qua ngày mới.';
+    try{localStorage.aoiBanner=JSON.stringify(banner)}catch{$('bannerHint').textContent='Không lưu được trên trình duyệt.'}
+    sync();
+  }
+  for(const id of ['bannerText','bannerColor','bannerInk'])$(id).oninput=apply;
+  $('todayOnly').onchange=$('showBanner').onchange=apply;
+}
+setInterval(()=>{
+  if(banner.enabled&&banner.today&&banner.day!==localDay()){
+    banner.enabled=false;
+    $('showBanner').checked=false;
+    paintBanner(banner);
+    if(!screenMode&&items[index])sync();
+  }
+},1000);

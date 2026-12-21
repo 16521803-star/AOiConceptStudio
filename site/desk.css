@@ -80,3 +80,27 @@ details{margin-top:4px}
 #status,#jsonNote{margin-top:4px}
 }
 @media(max-width:390px){.controls button{font-size:11px}.heading h2{font-size:18px}}
+#sticker{height:auto;aspect-ratio:1;overflow:hidden;border:1cqw solid white;box-shadow:0 1.2cqw 4cqw #0027444d;user-select:none}
+#sticker:active{cursor:grabbing}
+#stickerImg{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#stickerText{position:absolute;bottom:0;left:0;width:100%;font-size:2.4cqw;text-align:center;background:#00385ce6;color:white;padding:.4cqw 0}
+.stickerTools{display:flex;align-items:center;gap:5px}
+.stickerTools label,.stickerTools button{font-size:11px;white-space:nowrap;width:auto}
+.stickerTools label{flex:1}
+.stickerTools button{padding:6px}
+#visibleSticker{width:auto;accent-color:var(--navy);vertical-align:middle}
+#stickerPanel{margin:0 0 8px}
+#stickerPanel input[type=range]{padding:0;accent-color:var(--navy)}
+.screen .stickerTools,.screen #stickerPanel{display:none}
+.screen #sticker{pointer-events:none}
+article:has(#stickerPanel[open]){position:static}
+#liveBanner{margin:-5% -5% 4%;padding:3% 4%;text-align:center;font-size:4cqw;line-height:1.3;font-weight:700;overflow-wrap:anywhere;border-radius:3cqw 3cqw 0 0}
+.bannerTools{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px;margin-bottom:5px}
+.bannerTools input[type=checkbox]{width:auto;accent-color:var(--navy);vertical-align:middle}
+.bannerTools input[type=color]{height:38px;padding:3px}
+.bannerTools details{margin:0;border:none}
+.bannerTools details[open]{width:100%;padding:10px;background:white;border-radius:10px}
+.bannerTools label,.bannerTools summary{font-size:12px}
+.screen .bannerTools{display:none}
+article:has(#bannerPanel[open]){position:static}
+@media(min-width:951px){article{max-width:min(400px,calc((100vh - 336px)*.5625));min-width:246px}}
