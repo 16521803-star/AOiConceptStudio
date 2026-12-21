@@ -1,0 +1,18 @@
+node_modules
+dist
+scratch
+.DS_Store
+*.log
+session.md
+HOW_TO_ADD_BRAND.md
+.venv/
+__pycache__/
+*.pyc
+
+# Keep the original livestream project local.
+/*
+!/.gitignore
+!/.github/
+!/site/
+.env
+.env.*

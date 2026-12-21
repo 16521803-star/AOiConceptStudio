@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>aoiconceptstudio · Shopee Live</title>
+<link rel="stylesheet" href="studio.css">
+<header><strong>À Ơi Concept</strong><span>SHOPEE LIVE STUDIO</span><a href="https://shopee.vn/aoiconcept" target="_blank" rel="noopener">Gian hàng ↗</a></header>
+<main>
+<section>
+<small>01 / BỘ SƯU TẬP</small>
+<h2>Sản phẩm lên sóng</h2>
+<div id="list"></div>
+<label>Tên sản phẩm<input id="name" maxlength="70"></label>
+<label>Giá live (₫)<input id="price" type="number" min="0" placeholder="Để trống để ẩn giá"></label>
+<label>Ảnh thật thay hình minh họa<input type="file" accept="image/*" id="photo"></label>
+<button id="reset">Khôi phục mẫu này</button>
+</section>
+<article>
+<div id="frame">
+<div class="brand">À Ơi Concept</div>
+<div id="bed"><i></i><i></i></div>
+<div class="caption"><small>SHOPEE LIVE</small><h1 id="title"></h1><b id="amount"></b></div>
+</div>
+<button class="primary" id="output">Mở màn hình phát 9:16 ↗</button>
+<p>Chọn cửa sổ này trong OBS bằng Window Capture. Ảnh và nội dung cập nhật khi bạn chỉnh sửa.</p>
+</article>
+<section>
+<small>02 / TƯ VẤN TRỰC TIẾP</small>
+<h2>Chọn ga theo nệm</h2>
+<div class="row"><label>Khổ nệm (cm)<select id="size"></select></label><label>Độ dày (cm)<input id="depth" type="number" min="1" max="100" placeholder="Ví dụ 20"></label></div>
+<p id="fit"></p>
+<small>03 / LỜI DẪN</small>
+<h2>Kịch bản MC</h2>
+<textarea id="script" rows="8"></textarea>
+<button id="generate">Soạn lại theo kích thước</button>
+<div class="row"><button class="primary" id="play">▶ Đọc lời dẫn</button><button id="stop">Dừng</button></div>
+<p id="status" role="status"></p>
+<a id="source" target="_blank" rel="noopener">Xem thông tin sản phẩm ↗</a>
+</section>
+</main>
+<script src="studio.js"></script>
+</html>
