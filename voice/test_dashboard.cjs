@@ -2,6 +2,8 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const elements={},events={},spoken=[];
 class Element{
   constructor(){this.children=[];this.value='';this.style={setProperty(){}};this.classList={toggle:(key,on)=>{this[key]=on}};this.selectedIndex=0}
+  play(){this.paused=false;return Promise.resolve()}
+  pause(){this.paused=true}
   querySelector(){return new Element()}
   add(e){this.children.push(e)}
   append(...a){this.children.push(...a)}
@@ -22,6 +24,17 @@ const ctx=vm.createContext({setInterval(){},structuredClone,AbortController,JSON
 for(const [,file] of html.matchAll(/<script src="([^"]+)"/g))vm.runInContext(fs.readFileSync('site/'+file,'utf8'),ctx);
 setImmediate(()=>{
   assert.equal(byId('chips').children.length,4,byId('jsonNote').textContent);
+  const mc=byId('mcVideo');
+  assert.match(mc.src,/a_oi_concept_30s_silent.mp4/);
+  assert(mc.muted);
+  ctx.window.mcVoice(true,1.15);
+  assert.equal(mc.playbackRate,1.15);
+  ctx.window.mcVoice(false);
+  assert.equal(mc.playbackRate,1);
+  byId('mcEnabled').onchange({target:{checked:false}});
+  assert(mc.hidden&&mc.paused);
+  byId('mcReset').onclick();
+  assert(!mc.paused);
   const card=byId('sticker');
   card.setPointerCapture=()=>{};
   card.onpointerdown({button:0,pointerId:1,clientX:50,clientY:60});

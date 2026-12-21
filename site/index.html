@@ -30,9 +30,17 @@
 <article>
 <div class="previewHead"><small>XEM TRƯỚC</small><span>9 : 16</span></div>
 <div id="frame">
-<div id="aiLabel">● Livestream có sử dụng AI</div><div id="sticker" hidden><img id="stickerImg" alt="Ảnh sản phẩm" draggable="false"><span id="stickerText"></span></div><div class="brand">À Ơi Concept</div>
+<video id="mcVideo" muted loop playsinline autoplay hidden></video><div id="aiLabel">● Livestream có sử dụng AI</div><div id="sticker" hidden><img id="stickerImg" alt="Ảnh sản phẩm" draggable="false"><span id="stickerText"></span></div><div class="brand">À Ơi Concept</div>
 <div id="bed"><i></i><i></i></div>
 <div id="liveBanner" hidden></div><div class="caption" id="captionBox"><div id="productInfo"><small id="captionLabel">SHOPEE LIVE</small><h1 id="title"></h1><b id="amount"></b></div></div>
+</div>
+<div class="mcTools">
+<label><input type="checkbox" checked id="mcEnabled"> Video MC</label>
+<a id="mcLink" target="_blank" rel="noopener noreferrer">Mở / tải MP4 ↗</a>
+<details><summary>Cài đặt video</summary>
+<label>Link MP4<input id="mcUrl" type="url"></label>
+<div class="row"><button id="mcApply">Áp dụng</button><button id="mcReset">Mặc định</button></div>
+</details><p id="mcStatus" role="status"></p>
 </div>
 <div class="stickerTools">
 <label><input type="checkbox" id="visibleSticker" checked> Ảnh nổi</label>
@@ -92,5 +100,6 @@
 <script src="scripts.js"></script>
 <script src="replies.js"></script>
 <script src="overlay.js"></script>
+<script src="mc.js"></script>
 <script src="studio.js"></script>
 </html>

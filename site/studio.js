@@ -49,6 +49,7 @@ function select(i){
   showStages();
   sync();
 }
+setupMC();
 if(screenMode){
   document.body.className='screen';
   document.title='À Ơi Concept · OBS';

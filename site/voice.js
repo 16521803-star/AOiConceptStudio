@@ -4,6 +4,7 @@ function stopVoice(){
   const old=current;
   current=null;
   old?.abort();
+  if(old)window.mcVoice?.(false);
   window.speechSynthesis?.cancel();
   $('status').textContent='';
 }
@@ -46,6 +47,7 @@ function setupVoice(){
       if(!voice.value){
         const u=new SpeechSynthesisUtterance(text);
         u.lang='vi-VN'; u.rate=speed;
+        u.onstart=()=>{if(current===task)window.mcVoice?.(true,speed)};
         u.onend=()=>done('Đã đọc xong.',true);
         u.onerror=()=>done('Không phát được giọng trình duyệt.');
         speechSynthesis.speak(u);
@@ -85,6 +87,10 @@ function setupVoice(){
         end=Math.max(end,ctx.currentTime+(end?0.005:0.16));
         pending++;
         src.onended=()=>{if(--pending===0 && finished) done('Đã đọc xong.',true)};
+        if(!task.mcScheduled && window.mcVoice){
+          task.mcScheduled=true;
+          setTimeout(()=>{if(current===task)window.mcVoice(true,speed)},Math.max(0,(end-ctx.currentTime)*1000));
+        }
         src.start(end); end+=buf.duration/speed;
         status.textContent='Đang phát · '+source+' · '+voice.selectedOptions[0].text;
       }
