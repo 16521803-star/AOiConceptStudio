@@ -6,6 +6,7 @@ on:
     paths:
       - 'site/**'
       - 'voice/test_player.cjs'
+      - 'voice/test_scripts.cjs'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
@@ -32,9 +33,12 @@ jobs:
         run: |
           test -s site/index.html
           test -s site/studio.css
+          node --check site/scripts.js
+          node --check site/cache.js
           node --check site/studio.js
           node --check site/voice.js
           node voice/test_player.cjs
+          node voice/test_scripts.cjs
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

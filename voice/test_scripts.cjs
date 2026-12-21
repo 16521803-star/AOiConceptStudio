@@ -1,0 +1,12 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const ctx={items:[]};
+vm.runInNewContext(fs.readFileSync('site/scripts.js','utf8'),ctx);
+const script=[{stage:'Intro',text:'Chào cả nhà!',duration:5},{stage:'Deal',text:'Xem giỏ hàng nhé.',duration:6}];
+const item={id:'spring-veil',name:'Spring Veil',script};
+const load=products=>ctx.parseScripts(JSON.stringify({version:'1.0',products}));
+ctx.items=load([item]).map(({id,name,script})=>({id,name,stages:script}));
+assert.deepEqual(JSON.parse(ctx.snapshot()).products,[item]);
+assert.throws(()=>load([item,item]));
+assert.throws(()=>load([{...item,script:[]}]));
+assert.throws(()=>load([{...item,script:[{text:' '}]}]));
+console.log('PASS JSON round trip and invalid input');

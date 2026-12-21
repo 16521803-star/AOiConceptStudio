@@ -29,21 +29,22 @@ function setupVoice(){
       status.textContent='Hãy chạy voice/start.cmd trên laptop rồi bấm Kết nối VieNeu. Có thể dùng giọng trình duyệt trong lúc chờ.';
     }finally{$('connect').disabled=false}
   }
-  async function play(text){
+  async function play(text,next){
     stopVoice();
     if(!text.trim()){status.textContent='Nhập lời dẫn trước khi phát.';return}
     const task=current=new AbortController();
     const speed=Number(rate.value);
-    function done(msg){
+    function done(msg,success=false){
       if(current!==task) return;
       stopVoice();
       status.textContent=msg;
+      if(success) next?.();
     }
     try{
       if(!voice.value){
         const u=new SpeechSynthesisUtterance(text);
         u.lang='vi-VN'; u.rate=speed;
-        u.onend=()=>done('Đã đọc xong.');
+        u.onend=()=>done('Đã đọc xong.',true);
         u.onerror=()=>done('Không phát được giọng trình duyệt.');
         speechSynthesis.speak(u);
         return;
@@ -53,8 +54,9 @@ function setupVoice(){
       task.signal.onabort=()=>ctx.close();
       await ctx.resume();
       status.textContent='Đang tạo giọng VieNeu…';
-      const res=await fetch(api+'/speech',{method:'POST',signal:task.signal,
-        headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice:voice.value})});
+      const {res,source,key}=await audioSource(text,voice.value,task.signal);
+      if(current!==task)return;
+      const chunks=[];
       if(res.status===409) return done('VieNeu đang bận. Thử lại sau vài giây.');
       if(!res.ok) throw Error();
       const reader=res.body.getReader();
@@ -62,6 +64,8 @@ function setupVoice(){
       while(true){
         const part=await reader.read();
         if(part.done) break;
+        if(current!==task)return;
+        if(key) chunks.push(part.value);
         let bytes=part.value;
         if(carry!==null){
           const joined=new Uint8Array(bytes.length+1);
@@ -78,19 +82,40 @@ function setupVoice(){
         src.buffer=buf; src.playbackRate.value=speed; src.connect(ctx.destination);
         end=Math.max(end,ctx.currentTime+(end?0.005:0.16));
         pending++;
-        src.onended=()=>{if(--pending===0 && finished) done('Đã đọc xong.')};
+        src.onended=()=>{if(--pending===0 && finished) done('Đã đọc xong.',true)};
         src.start(end); end+=buf.duration/speed;
-        status.textContent='Đang phát · '+voice.selectedOptions[0].text;
+        status.textContent='Đang phát · '+source+' · '+voice.selectedOptions[0].text;
       }
       if(!end || carry!==null) throw Error();
+      if(key && current===task){
+        const blob=new Blob(chunks);
+        remember(key,blob);
+        audioStore('put',key,blob).catch(()=>{if($('cacheNote')) $('cacheNote').textContent='Chỉ lưu được trong RAM.'});
+      }
       finished=true;
-      if(!pending) done('Đã đọc xong.');
+      if(!pending) done('Đã đọc xong.',true);
     }catch{done('Không phát được âm thanh. Kiểm tra kết nối và thử lại.')}
   }
+  $('clearAudio').onclick=async()=>{
+    if(!confirm('Xóa âm thanh VieNeu đã lưu trên trình duyệt này?'))return;
+    stopVoice();
+    audioMemory.clear();
+    try{await audioStore('clear');$('cacheNote').textContent='Đã xóa âm thanh đã lưu.'}
+    catch{$('cacheNote').textContent='Đã xóa RAM. Không truy cập được IndexedDB.'}
+  };
   $('connect').onclick=connect;
   voice.onchange=()=>{stopVoice();localStorage.aoiVoice=voice.value};
   rate.oninput=()=>$('rateLabel').value=rate.value+'×';
   $('play').onclick=()=>play($('script').value);
+  $('playAll').onclick=()=>{
+    const stages=items[index].stages;
+    if(stages.some(s=>!s.text.trim())){status.textContent='Hãy điền đủ lời dẫn cho các đoạn.';return}
+    function read(i){
+      showStages(i);
+      play(stages[i].text, i+1<stages.length?()=>read(i+1):null);
+    }
+    read(0);
+  };
   $('sample').onclick=()=>play('Chào cả nhà đến với À Ơi Concept. Hôm nay mình cùng chọn bộ chăn ga thật ưng ý nhé!');
   $('stop').onclick=stopVoice;
   if(location.hostname==='127.0.0.1'||location.hostname==='localhost') connect();

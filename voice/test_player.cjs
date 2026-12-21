@@ -12,17 +12,21 @@ class Context{
   }
   createBufferSource(){return {playbackRate:{},connect(){},start(){ samples.push(...this.buffer.a); }}}
 }
-const sandbox={$,window:{},location:{hostname:'example.com'},AbortController,AudioContext:Context,
-  fetch:async()=>new Response(new ReadableStream({start(c){
+let calls=0;
+const sandbox={Blob,Response,$,window:{},location:{hostname:'example.com'},AbortController,AudioContext:Context,
+  fetch:async()=> (++calls) && new Response(new ReadableStream({start(c){
     for(const bytes of [[0],[128,0,0,0],[64]]) c.enqueue(Uint8Array.from(bytes));
     c.close();
   }}))};
-vm.runInNewContext(fs.readFileSync('site/voice.js','utf8')+'\nsetupVoice()',sandbox);
+vm.runInNewContext(fs.readFileSync('site/cache.js','utf8')+'\n'+fs.readFileSync('site/voice.js','utf8')+'\nsetupVoice()',sandbox);
 $('voice').value='mc';
 $('script').value='Xin chào';
 $('rate').value='1';
-$('play').onclick().then(()=>{
+$('play').onclick().then(async()=>{
   assert.deepEqual(samples,[-1,0,0.5]);
+  await $('play').onclick();
+  assert.equal(calls,1);
+  assert.equal(samples.length,6);
   $('stop').onclick();
   assert.equal($('status').textContent,'');
   console.log('PASS fragmented PCM and stop');
