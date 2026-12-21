@@ -15,7 +15,7 @@ function render({name,price,photo,tone,sticker,position}) {
 }
 function sync(){
   const {name,price,photo}=items[index];
-  const data={name,price,photo,sticker:items[index].sticker,position,tone:models[index][1]};
+  const data={name,price,photo:photo||items[index].image||"",sticker:items[index].sticker,position,tone:models[index][1]};
   render(data);
   channel.postMessage(data);
 }
@@ -38,6 +38,7 @@ function select(i){
   index=i;
   for(const key of ['name','price']) $(key).value=items[i][key];
   $('photo').value='';
+  $('list').children[i].title=items[i].name;
   $('source').hidden=!items[i].url;
   $('source').href=items[i].url||'#';
   $('stickerFile').value='';
@@ -69,7 +70,7 @@ async function init(){
   select(0);
   for(const key of ['name','price']) $(key).oninput=()=>{
     items[index][key]=$(key).value;
-    if(key==='name'){ $('list').children[index].textContent=items[index].name;saveScripts() }
+    if(key==='name'){ $('list').children[index].querySelector('.itemTitle').textContent=items[index].name;saveScripts() }
     sync();
   };
   $('photo').onchange=()=>{
@@ -87,7 +88,7 @@ async function init(){
       item.name=original.name;
       item.stages=structuredClone(original.script);
     }else item.stages=[defaultStage(item)];
-    $('list').children[index].textContent=item.name;
+    $('list').children[index].querySelector('.itemTitle').textContent=item.name;
     select(index);saveScripts();
   };
   $('generate').onclick=generate;

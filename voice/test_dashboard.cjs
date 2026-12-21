@@ -2,6 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const elements={},events={},spoken=[];
 class Element{
   constructor(){this.children=[];this.value='';this.style={setProperty(){}};this.classList={toggle(){}};this.selectedIndex=0}
+  querySelector(){return new Element()}
   add(e){this.children.push(e)}
   append(...a){this.children.push(...a)}
   replaceChildren(...a){this.children=a}
