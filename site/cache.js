@@ -27,7 +27,7 @@ function audioStore(action,key,value){
     };
   });
 }
-async function audioSource(text,voice,signal){
+async function audioSource(text,voice,signal,onBusy){
   const key=JSON.stringify(['v3turbo-3.9.0-pcm48',voice,text.trim()]);
   let blob=audioMemory.get(key), source='RAM';
   if(!blob){
@@ -41,8 +41,10 @@ async function audioSource(text,voice,signal){
   const request=()=>fetch(api+'/speech',{method:'POST',signal,
     headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.trim(),voice})});
   let res=await request();
-  for(let i=0;res.status===409&&i<8&&!signal.aborted;i++){
-    await new Promise(resolve=>setTimeout(resolve,200));
+  for(let i=0;res.status===409&&i<40&&!signal.aborted;i++){
+    onBusy?.();
+    await new Promise(resolve=>setTimeout(resolve,Math.min(500,150+i*100)));
+    signal.throwIfAborted();
     res=await request();
   }
   return {res,source:'VieNeu',key};

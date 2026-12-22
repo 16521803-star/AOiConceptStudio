@@ -59,8 +59,11 @@ function setupVoice(){
       const ctx=new AudioContext();
       task.signal.onabort=()=>ctx.close();
       await ctx.resume();
+      if(current!==task)return;
       status.textContent='Đang tạo giọng VieNeu…';
-      const {res,source,key}=await audioSource(text,voice.value,task.signal);
+      const {res,source,key}=await audioSource(text,voice.value,task.signal,()=>{
+        if(current===task)status.textContent='VieNeu đang bận · Tự động thử lại…';
+      });
       if(current!==task)return;
       const chunks=[];
       if(res.status===409) return done('VieNeu đang bận. Thử lại sau vài giây.');

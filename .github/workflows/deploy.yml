@@ -46,6 +46,8 @@ jobs:
           node voice/test_scripts.cjs
           node voice/test_dashboard.cjs
           node voice/test_mc.cjs
+      - name: Version scripts together to prevent stale click handlers
+        run: sed -i "s/\.js\"/\.js?v=$GITHUB_SHA\"/g" site/index.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
