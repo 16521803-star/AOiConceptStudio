@@ -1,5 +1,5 @@
 const api='http://127.0.0.1:8765';
-let current;
+let current, playProduct;
 function stopVoice(){
   const old=current;
   current=null;
@@ -31,12 +31,13 @@ function setupVoice(){
       status.textContent='Hãy chạy voice/start.cmd trên laptop rồi bấm Kết nối VieNeu. Có thể dùng giọng trình duyệt trong lúc chờ.';
     }finally{$('connect').disabled=false}
   }
-  async function play(text,next){
+  async function play(text,next,cursor){
     text=spokenDimensions(text);
     stopVoice();
     if(!text.trim()){status.textContent='Nhập lời dẫn trước khi phát.';return}
     const task=current=new AbortController();
     task.resume=next;
+    task.cursor=cursor;
     const speed=Number(rate.value);
     function done(msg,success=false){
       if(current!==task) return;
@@ -116,30 +117,36 @@ function setupVoice(){
   voice.onchange=()=>{stopVoice();localStorage.aoiVoice=voice.value};
   rate.oninput=()=>$('rateLabel').value=rate.value+'×';
   $('play').onclick=()=>play($('script').value);
-  $('playAll').onclick=()=>{
-    function read(i){
-      const stages=items[index].stages;
-      if(!stages[i]?.text.trim()){
-        stopVoice();
-        status.textContent='Thiếu lời dẫn ở sản phẩm '+(index+1)+', đoạn '+(i+1)+'.';
-        return;
-      }
-      showStages(i);
-      play(stages[i].text,()=>{
-        if(i+1<items[index].stages.length)return read(i+1);
-        if(!$('loopCatalog').checked)return;
-        select((index+1)%items.length);
-        const active=$('list').children[index];
-        if(!active.hidden)$('list').scrollTop=active.offsetTop-$('list').children[0].offsetTop;
-        read(0);
-      });
-      if(current)$('loopProgress').textContent=(index+1)+' / '+items.length;
+  function read(i,back=null){
+    const stages=items[index].stages;
+    if(!stages[i]?.text.trim()){
+      stopVoice();
+      status.textContent='Thiếu lời dẫn ở sản phẩm '+(index+1)+', đoạn '+(i+1)+'.';
+      return;
     }
-    read(0);
+    const product=index;
+    showStages(i);
+    play(stages[i].text,()=>{
+      if(i+1<stages.length)return read(i+1,back);
+      if(!$('loopCatalog').checked)return;
+      select(back ? back.product : (product+1)%items.length);
+      const active=$('list').children[index];
+      if(!active.hidden)$('list').scrollTop=active.offsetTop-$('list').children[0].offsetTop;
+      read(back?.stage??0);
+    },back||{product,stage:i});
+    if(current)$('loopProgress').textContent=(product+1)+' / '+items.length+
+      (back?' · Quay lại mục '+(back.product+1):'');
+  }
+  $('playAll').onclick=()=>read(0);
+  playProduct=target=>{
+    // Repeated requests retain the original loop position, not the previous request.
+    const cursor=$('loopCatalog').checked?current?.cursor:null;
+    select(target);
+    read(0,cursor?.product===target?null:cursor);
   };
   if(typeof setupReplies==='function') setupReplies(text=>{
     const resume=current?.resume;
-    play(text,resume);
+    play(text,resume,current?.cursor);
   });
   $('sample').onclick=()=>play('Chào cả nhà đến với À Ơi Concept. Hôm nay mình cùng chọn bộ chăn ga thật ưng ý nhé!');
   $('stop').onclick=stopVoice;

@@ -62,9 +62,9 @@ function mergeScripts(rows){
     title.className='itemTitle';title.textContent=item.name;
     desc.append(tag,title);
     b.append(icon,desc);
-    b.title=item.name;
+    b.title='Đọc ngay · '+item.name;
     b.style.setProperty('--tone',models[i][1]);
-    b.onclick=()=>select(i);
+    b.onclick=()=>playProduct(i);
     $('list').append(b);
   });
 }

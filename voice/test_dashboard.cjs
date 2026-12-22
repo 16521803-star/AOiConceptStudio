@@ -88,6 +88,10 @@ setImmediate(()=>{
   byId('showInfo').checked=true;
   byId('showInfo').onchange();
   assert(!byId('captionBox').hidden && !byId('productInfo').hidden);
+  assert.equal(spoken.length,2);
+  assert.equal(spoken[1].text,byId('script').value);
+  byId('stop').onclick();
+  spoken.length=0;
   byId('playAll').onclick();
   events.keydown({key:'F1',preventDefault(){}});
   assert.equal(spoken.length,2);
@@ -114,5 +118,29 @@ setImmediate(()=>{
   const before=spoken.length;
   for(const stage of catalog[0].script) spoken.at(-1).onend();
   assert.equal(spoken.length,before+catalog[0].script.length-1);
+  const click=i=>byId('list').children[i].onclick();
+  const finish=()=>spoken.at(-1).onend();
+  click(19);
+  const count=spoken.length;
+  for(const stage of catalog[19].script)finish();
+  assert.equal(spoken.length,count+catalog[19].script.length-1);
+  byId('loopCatalog').checked=true;
+  click(4);finish();
+  const interrupted=spoken.at(-1);
+  click(18);click(19);
+  interrupted.onend();
+  for(const stage of catalog[19].script){
+    assert.equal(spoken.at(-1).text,stage.text);
+    finish();
+  }
+  assert.equal(spoken.at(-1).text,catalog[4].script[1].text);
+  assert.equal(byId('title').textContent,catalog[4].name);
+  finish();finish();
+  assert.equal(spoken.at(-1).text,catalog[5].script[0].text);
+  click(23);
+  const last=spoken.length;
+  byId('stop').onclick();finish();
+  assert.equal(spoken.length,last);
+  console.log('PASS product requests, interruptions, resume, manual stop');
   console.log('PASS F1, stop, full catalog wrap and disable loop',catalog.length);
 });

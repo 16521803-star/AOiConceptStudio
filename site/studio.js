@@ -41,7 +41,7 @@ function select(i){
   index=i;
   for(const key of ['name','price']) $(key).value=items[i][key];
   $('photo').value='';
-  $('list').children[i].title=items[i].name;
+  $('list').children[i].title='Đọc ngay · '+items[i].name;
   $('source').hidden=!items[i].url;
   $('source').href=items[i].url||'#';
   $('stickerFile').value='';
