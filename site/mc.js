@@ -4,6 +4,7 @@ function setupMC(){
   const bus=new BroadcastChannel('aoi-mc-'+location.pathname);
   let url='', enabled=true, speaking=false, rate=1, pending=null;
   let lastTime=-1, lastProgress=Date.now(), retries=0, correction=0, started=false;
+  const cache=typeof indexedDB==='undefined'?null:makeVideoCache(video,()=>enabled);
   video.preload='auto';
   function setSpeed(){
     const target=rate+correction;
@@ -32,6 +33,7 @@ function setupMC(){
     setSpeed();
   }
   function apply(next,on){
+    if(!on)video.autoplay=false;
     if(enabled!==on||next!==url){
       lastProgress=Date.now();lastTime=-1;retries=0;started=false;correction=0;
     }
@@ -39,18 +41,19 @@ function setupMC(){
     $('mcEnabled').checked=enabled;
     if(next!==url){
       url=next;
-      field.value=url;
+      field.value=url.startsWith('local:')?'':url;
       $('mcLink').href=url;
       video.hidden=true;
       video.muted=true;
-      video.src=url;
+      if(cache)cache.open(url);
+      else video.src=url;
       note.textContent='Đang kết nối video MC…';
     }
     if(!enabled){
       video.pause();
       video.hidden=true;
       note.textContent='Đang dùng ảnh nền.';
-    }else if(video.paused && !video.error){
+    }else if(!cache?.loading && video.paused && !video.error){
       video.play().catch(e=>{
         if(enabled&&e.name!=='AbortError')note.textContent='Không phát được MC. Kiểm tra liên kết hoặc thử lại.';
       });
@@ -75,7 +78,7 @@ function setupMC(){
   };
   // Recover independently in each window. Never restart when the user turned MC off.
   function recover(){
-    if(!enabled||!url)return;
+    if(!enabled||!url||cache?.loading||(cache&&!video.src))return;
     const now=Date.now();
     if(!video.error && !video.paused && video.currentTime!==lastTime){
       if(lastTime>=0)retries=0;
@@ -105,11 +108,13 @@ function setupMC(){
   window.addEventListener('online',()=>{retries=0;lastProgress=0;recover()});
   document.addEventListener?.('visibilitychange',()=>{if(!document.hidden)recover()});
   video.onerror=()=>{
+    if(cache?.fallback())return;
     video.hidden=true;
     note.textContent='Không tải được video. Đang dùng ảnh sản phẩm, hãy cập nhật link MP4.';
   };
   bus.onmessage=({data})=>{
     if(!screenMode){if(data==='ready')send();return}
+    if(data.refresh===url&&cache){cache.open(url);return}
     if(!data.url)return;
     pending=data;
     apply(data.url,data.enabled);
@@ -122,11 +127,13 @@ function setupMC(){
   try{initial=localStorage.aoiMCUrl||initial;on=localStorage.aoiMCEnabled!=='off'}catch{}
   apply(initial,on);
   function change(next,active){
-    if(!/^https:\/\//i.test(next)){note.textContent='Cần đường dẫn HTTPS trực tiếp tới video.';return}
+    if(!next.startsWith('local:')&&!/^https:\/\//i.test(next)){note.textContent='Cần đường dẫn HTTPS trực tiếp tới video.';return}
     try{localStorage.aoiMCUrl=next;localStorage.aoiMCEnabled=active?'on':'off'}catch{}
     if(video.error&&next===url)url='';
     apply(next,active);send();
   }
+  if(cache)cache.controls(()=>url,change,()=>bus.postMessage({refresh:url}));
+  else $('mcPick').onclick=()=>{note.textContent='Trình duyệt không hỗ trợ IndexedDB.'};
   $('mcEnabled').onchange=e=>change(url,e.target.checked);
   $('mcApply').onclick=()=>change(field.value.trim(),true);
   $('mcReset').onclick=()=>change(defaultMC,true);

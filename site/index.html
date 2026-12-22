@@ -36,10 +36,14 @@
 </div>
 <div class="mcTools">
 <label><input type="checkbox" checked id="mcEnabled"> Video MC</label>
+<button id="mcPick" type="button">Nạp video</button>
+<input id="mcFile" type="file" accept="video/mp4,video/webm,.mp4,.webm" hidden>
 <a id="mcLink" target="_blank" rel="noopener noreferrer">Mở / tải MP4 ↗</a>
+<p id="mcCacheStatus" role="status"></p>
 <details><summary>Cài đặt video</summary>
 <label>Link MP4<input id="mcUrl" type="url"></label>
 <div class="row"><button id="mcApply">Áp dụng</button><button id="mcReset">Mặc định</button></div>
+<div class="row"><button id="mcSave">Lưu lại video</button><button id="mcClear">Xóa cache video</button></div>
 </details><p id="mcStatus" role="status"></p>
 </div>
 <div class="stickerTools">
@@ -101,6 +105,7 @@
 <script src="scripts.js"></script>
 <script src="replies.js"></script>
 <script src="overlay.js"></script>
+<script src="video-cache.js"></script>
 <script src="mc.js"></script>
 <script src="studio.js"></script>
 </html>

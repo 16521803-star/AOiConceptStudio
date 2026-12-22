@@ -35,6 +35,7 @@ jobs:
         run: |
           test -s site/index.html
           test -s site/studio.css
+          node --check site/video-cache.js
           node --check site/overlay.js
           node --check site/replies.js
           node --check site/scripts.js

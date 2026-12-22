@@ -148,3 +148,7 @@ article:has(#bannerPanel[open]){position:static}
 .screen .mcTools{display:none}
 article:has(.mcTools details[open]){position:static}
 .mcSpeaking #aiLabel{box-shadow:0 0 0 .45cqw #a5f1d9}
+
+#mcPick{width:auto;padding:6px 9px;font-size:11px;background:#00385c;color:white}
+#mcCacheStatus{width:100%;margin:0;overflow-wrap:anywhere}
+.mcTools label{white-space:nowrap}
