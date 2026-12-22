@@ -1,0 +1,10 @@
+#login{min-height:100dvh;display:grid;place-items:center;padding:24px;background:linear-gradient(135deg,#edf4f8,#faf7f2)}
+.loginCard{width:min(100%,410px);padding:clamp(24px,5vw,44px);background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 60px #00385c12}
+.loginCard strong,.loginCard small{display:block;text-align:center}
+.loginCard strong{font:500 36px var(--serif)}
+.loginCard small{font-size:10px;letter-spacing:2.6px;color:var(--red);margin:6px 0 32px}
+#login label{display:block;margin:16px 0;color:var(--navy)}
+#login input,#login button{display:block;width:100%;padding:12px;margin-top:6px;font-size:16px}
+#login button{margin-top:24px;background:var(--navy);color:white}
+#loginError{color:var(--red);margin-top:12px}
+#logout{background:transparent;color:white;border:1px solid #ffffff57;border-radius:22px;white-space:nowrap}

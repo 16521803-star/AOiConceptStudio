@@ -21,7 +21,7 @@ const ctx=vm.createContext({setInterval(){},structuredClone,AbortController,JSON
   window:{speechSynthesis,addEventListener(k,f){events[k]=f}},speechSynthesis,
   SpeechSynthesisUtterance:class{constructor(t){this.text=t}},
   fetch:async p=>new Response(fs.readFileSync('site/'+p))});
-for(const [,file] of html.matchAll(/<script src="([^"]+)"/g))vm.runInContext(fs.readFileSync('site/'+file,'utf8'),ctx);
+for(const [,file] of html.matchAll(/<script data-src="([^"]+)"/g))vm.runInContext(fs.readFileSync('site/'+file,'utf8'),ctx);
 setImmediate(()=>{
   assert.equal(byId('chips').children.length,4,byId('jsonNote').textContent);
   const mc=byId('mcVideo');

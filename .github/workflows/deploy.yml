@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'voice/test_auth.cjs'
       - 'voice/test_player.cjs'
       - 'voice/test_scripts.cjs'
       - 'voice/test_dashboard.cjs'
@@ -42,6 +43,7 @@ jobs:
           node --check site/cache.js
           node --check site/studio.js
           node --check site/voice.js
+          node voice/test_auth.cjs
           node voice/test_player.cjs
           node voice/test_scripts.cjs
           node voice/test_dashboard.cjs
